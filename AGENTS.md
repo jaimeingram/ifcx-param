@@ -18,6 +18,7 @@ implementation and the first consumer. This repository must not depend on ifc-li
 | `python/` | The Python wheel `ifcx-param` over those bindings, with a writer of IFCX layers |
 | `npm/` | The npm package `ifcx-param` over those bindings, with the authoring tools, MCP server and agent skill, tested under Node, released by tag |
 | `evals/` | Authoring evals for LLM agents, run on demand; CI tests the scorer |
+| `famfab/` | An adapter that makes definitions from FamFab families and from images, private and not part of the standard |
 | `website/` | The interactive website (`https://param.ifclite.dev/`), consuming published `ifcx-param` and `@ifc-lite/*` packages |
 
 In `docs/implementation.md` and the implementation ADRs, a path the text does not place in this

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>famfab</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --paper: light-dark(#f6f5f2, #1b1c1e); --card: light-dark(#fff, #25272a); --ink: light-dark(#1d1f21, #ecebe7); --soft: light-dark(#5f6368, #a5a8ac); --rule: light-dark(#d9d7d1, #3b3e42); --accent: light-dark(#0b5f8a, #7cc4ea); --warn: light-dark(#8a4b00, #f0b565); --bad: light-dark(#a8201a, #ff9a91); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100vh; display: grid; grid-template: auto 1fr / 1fr 380px; background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+  header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+  h1 { font-size: 16px; margin: 0; }
+  h2 { font-size: 13px; margin: 0 0 10px; }
+  #file { color: var(--soft); margin-right: auto; overflow-wrap: anywhere; }
+  #stage { position: relative; min-width: 0; min-height: 0; }
+  canvas { position: absolute; inset: 0; outline-offset: -3px; }
+  #size, #refused { position: absolute; left: 16px; margin: 0; }
+  #size { bottom: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  #refused { top: 12px; right: 16px; padding: 10px 12px; background: var(--card); border: 1px solid var(--bad); border-radius: 6px; color: var(--bad); }
+  aside { overflow-y: auto; border-left: 1px solid var(--rule); background: var(--card); }
+  section { padding: 16px; border-bottom: 1px solid var(--rule); }
+  label { display: block; margin-bottom: 10px; }
+  label.line { display: flex; gap: 8px; align-items: center; }
+  input, textarea, select, button { font: inherit; }
+  input[type=text], input[type=file], textarea, select { width: 100%; }
+  textarea { min-height: 64px; resize: vertical; }
+  button { padding: 6px 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .size { display: grid; grid-template-columns: 1fr 84px 34px; gap: 2px 8px; align-items: center; margin-bottom: 12px; }
+  .size input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+  .size input[type=number] { text-align: right; width: 100%; }
+  .size select, .size input[type=text] { grid-column: 2 / -1; }
+  .size input[type=checkbox] { grid-column: 2; justify-self: end; }
+  .size small { grid-column: 1 / -1; }
+  small, .soft { color: var(--soft); }
+  .warn { color: var(--warn); }
+  .bad { color: var(--bad); }
+  #picture { max-width: 100%; max-height: 220px; display: block; margin-bottom: 10px; border-radius: 4px; }
+  #outcome { white-space: pre-wrap; overflow-wrap: anywhere; }
+  ul { margin: 6px 0; padding-left: 18px; overflow-wrap: anywhere; }
+  @media (max-width: 800px) { body { height: auto; grid-template: auto 55vh auto / 1fr; } aside { border-left: 0; } }
+</style>
+<header>
+  <h1 id="title">famfab</h1><span id="file"></span>
+  <button id="undo" type="button" hidden>Undo change</button>
+  <button id="fresh" type="button" hidden>New from image</button>
+</header>
+<main id="stage">
+  <canvas tabindex="0" aria-label="The product in 3D. Drag to turn it, scroll to zoom."></canvas>
+  <p id="refused" role="alert" hidden></p>
+  <p id="size"></p>
+</main>
+<aside>
+  <section id="start" hidden>
+    <h2>Start from an image</h2>
+    <form id="generate">
+      <label>Photo or sketch <input name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required></label>
+      <label>Name <input name="name" type="text" maxlength="200"></label>
+      <label>Notes: sizes, materials, parts out of view <textarea name="notes"></textarea></label>
+      <label>Detail <select name="detail"><option>quick</option><option selected>standard</option><option>detailed</option></select></label>
+      <button>Generate</button>
+    </form>
+  </section>
+  <section id="work" hidden>
+    <p id="turns" role="status"></p>
+    <button id="stop" type="button">Stop</button>
+  </section>
+  <section id="said" hidden>
+    <h2 id="verdict"></h2>
+    <div id="outcome"></div>
+    <ul id="list"></ul>
+  </section>
+  <p id="nokey" class="soft" hidden style="padding: 0 16px">To generate or change a definition, set ANTHROPIC_API_KEY in the terminal and start the preview again.</p>
+  <div id="product" hidden>
+    <section>
+      <h2>Sizes</h2>
+      <div id="sizes"></div>
+      <p id="nolimits" class="soft" hidden>Some sizes have no limits in the definition. Their sliders end at twice the default, and the boxes take any number.</p>
+      <div id="warnings" class="warn" role="status"></div>
+      <button id="reset" type="button">Back to defaults</button>
+    </section>
+    <section>
+      <h2>Change it</h2>
+      <img id="picture" alt="The source image" hidden>
+      <form id="refine">
+        <label>What to change <textarea name="instruction" required placeholder="five shelves instead of four"></textarea></label>
+        <label id="with" class="line"><input name="withImage" type="checkbox" checked> Send the image too</label>
+        <button>Change</button>
+      </form>
+    </section>
+    <section>
+      <h2>Export these sizes</h2>
+      <form id="export">
+        <label>Manufacturer <input name="manufacturer" type="text" required></label>
+        <label>URI of the product <input name="uri" type="text" required placeholder="https://"></label>
+        <div class="row">
+          <button value="ifcx">IFCX</button><button value="ifc4x3">IFC4X3</button><button value="ifc4">IFC4</button>
+          <button id="json" type="button">Definition</button>
+        </div>
+        <div id="exported" role="status"></div>
+      </form>
+    </section>
+  </div>
+</aside>
+<script type="module" src="page.js"></script>
+</html>

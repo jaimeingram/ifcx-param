@@ -1,0 +1,30 @@
+{
+  "name": "famfab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Makes ifcx-param definitions from FamFab families and from images",
+  "license": "MPL-2.0 AND MIT",
+  "type": "module",
+  "bin": {
+    "famfab": "bin/famfab.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@ifc-lite/create": "11.1.0",
+    "@ifc-lite/encoding": "2.6.1",
+    "@ifc-lite/ifcx": "8.0.0",
+    "@ifc-lite/param-runtime": "0.6.0",
+    "@ifc-lite/wasm": "20.0.0",
+    "ifcx-param": "file:../npm",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@ifc-lite/geometry": "12.1.3"
+  }
+}
